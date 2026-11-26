@@ -72,8 +72,8 @@ CREATE TABLE Songs (
 -- Aga + Tola
 -- list_type is 'SONG' or 'ALBUM'
 -- supertype of SongLists and AlbumLists
--- every list must also be inserted into the subtype matching
--- its list_type; not enforced by the schema
+-- every list is automatically inserted into the subtype
+-- matching its list_type by the create_list_subtype trigger
 -- ============================================================
 
 CREATE TABLE Lists (
@@ -148,6 +148,43 @@ CREATE TABLE AlbumLists (
         REFERENCES Lists(list_id, list_type)
 );
 
+-- ============================================================
+-- AUTOMATIC LIST SUBTYPE CREATION
+-- ============================================================
+
+DELIMITER //
+
+CREATE TRIGGER create_list_subtype
+AFTER INSERT ON Lists
+FOR EACH ROW
+BEGIN
+    IF NEW.list_type = 'SONG' THEN
+        INSERT INTO SongLists (list_id)
+        VALUES (NEW.list_id);
+    ELSEIF NEW.list_type = 'ALBUM' THEN
+        INSERT INTO AlbumLists (list_id)
+        VALUES (NEW.list_id);
+    END IF;
+END//
+
+DELIMITER ;
+
+DELIMITER //
+
+CREATE TRIGGER delete_list_subtype
+BEFORE DELETE ON Lists
+FOR EACH ROW
+BEGIN
+    IF OLD.list_type = 'SONG' THEN
+        DELETE FROM SongLists
+        WHERE list_id = OLD.list_id;
+    ELSEIF OLD.list_type = 'ALBUM' THEN
+        DELETE FROM AlbumLists
+        WHERE list_id = OLD.list_id;
+    END IF;
+END//
+
+DELIMITER ;
 
 -- ============================================================
 -- LIST SONGS
@@ -168,7 +205,8 @@ CREATE TABLE ListSongs (
     CHECK (position > 0),
 
     FOREIGN KEY (list_id)
-        REFERENCES SongLists(list_id),
+        REFERENCES SongLists(list_id)
+        ON DELETE CASCADE,
 
     FOREIGN KEY (song_id)
         REFERENCES Songs(song_id)
@@ -194,7 +232,8 @@ CREATE TABLE ListAlbums (
     CHECK (position > 0),
 
     FOREIGN KEY (list_id)
-        REFERENCES AlbumLists(list_id),
+        REFERENCES AlbumLists(list_id)
+        ON DELETE CASCADE,
 
     FOREIGN KEY (album_id)
         REFERENCES Albums(album_id)

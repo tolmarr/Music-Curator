@@ -3,6 +3,7 @@
 
 -- Populate database with 2 users and 2 albums
 
+USE music_curator;
 
 SET @user1 = CONCAT('test_', UUID());
 SET @user2 = CONCAT('test_', UUID());
@@ -42,9 +43,8 @@ SET @list1 = LAST_INSERT_ID();
 INSERT INTO Lists (username, title, list_type) VALUES (@user1, 'Trending Test List 2', 'ALBUM');
 SET @list2 = LAST_INSERT_ID();
 
-INSERT INTO AlbumLists (list_id) VALUES 
-(@list1), 
-(@list2);
+-- AlbumLists rows are automatically created
+-- by the create_list_subtype trigger.
 
 INSERT INTO ListAlbums (list_id, album_id, position) VALUES 
 (@list1, @album1, 1), 

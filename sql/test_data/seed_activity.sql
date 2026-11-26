@@ -194,12 +194,6 @@ INSERT INTO Lists (list_id, username, title, list_type, created_at, updated_at) 
     (2, 's2_target', 'Favourite albums', 'ALBUM', '2026-01-01 12:00:00', '2026-01-01 12:00:00'),
     (3, 's2_target', 'Albums to revisit', 'ALBUM', '2026-01-01 12:00:00', '2026-01-01 12:00:00');
 
-INSERT INTO SongLists (list_id) VALUES
-    (1);
-
-INSERT INTO AlbumLists (list_id) VALUES
-    (2),
-    (3);
 
 INSERT INTO ListSongs (list_id, song_id, position) VALUES
     (1, 1, 1),

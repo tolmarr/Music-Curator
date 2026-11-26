@@ -49,8 +49,8 @@ SELECT * FROM Rates WHERE username = 'sprint_test' AND album_id = @album;
 INSERT INTO Lists (username, title, list_type) VALUES ('sprint_test', 'Test Song List', 'SONG');
 SET @song_list = LAST_INSERT_ID();
 
--- [VALID] Subtype references an existing matching parent
-INSERT INTO SongLists (list_id) VALUES (@song_list);
+-- The matching SongLists row is automatically created
+-- by the create_list_subtype trigger.
 
 -- show output
 SELECT Lists.list_id, Lists.list_type, SongLists.list_type AS subtype
@@ -76,9 +76,8 @@ VALUES ('sprint_test', 'Test Album List', 'ALBUM');
 
 SET @album_list = LAST_INSERT_ID();
 
--- [VALID] ALBUM parent belongs to AlbumLists
-INSERT INTO AlbumLists (list_id)
-VALUES (@album_list);
+-- The matching AlbumLists row is automatically created
+-- by the create_list_subtype trigger.
 
 -- show output
 SELECT
