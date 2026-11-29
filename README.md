@@ -59,3 +59,17 @@ The schema is in `sql/schema.sql`.
 | APPEARS_ON | `AlbumSongs` |
 | PERFORMS | `Performs` |
 | CREDITED_ON | `ArtistAlbums` |
+
+# Transactions (Ticket 3)
+
+Run in this order on a fresh database:
+
+1. `sql/schema.sql`, `sql/test_data/seed_music.sql`, `sql/test_data/seed_activity.sql`
+2. `sql/queries/ticket3_tests.sql`: commit, rollback and constraint tests. Some statements fail on purpose.
+   - CLI: `mysql --login-path=local --force --table < sql/queries/ticket3_tests.sql`
+   - Workbench: turn off "stop script execution on errors", or run the statements one at a time.
+3. `sql/queries/ticket3_session_a.sql` and `sql/queries/ticket3_session_b.sql`: two sessions appending to the same list. Open two connections (two CLI windows, or the Workbench connection opened twice) and run the steps in the order listed at the top of each file.
+   - Workbench: set the row limit to "Don't Limit" so it doesn't add `LIMIT` to the locking reads.
+4. `sql/queries/ticket3_undo_recovery.md`: paper undo logging example.
+
+Every script cleans up after itself and ends back at the seed state. To start over completely, rerun step 1.
