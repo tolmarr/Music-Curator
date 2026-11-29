@@ -51,3 +51,27 @@ ORDER BY
     r.rated_at DESC,
     r.username ASC,
     r.album_id ASC;
+
+
+
+
+-- NULL comparison
+-- expected: returns ratings without written reviews
+SELECT username, album_id, review
+FROM Rates
+WHERE review IS NULL;
+
+-- expected: no rows, because = NULL produces UNKNOWN
+SELECT username, album_id, review
+FROM Rates
+WHERE review = NULL;
+
+
+-- NULL and counting
+-- expected with the unchanged activity seed:
+-- total_ratings: 67
+-- written_reviews: 7
+SELECT
+    COUNT(*) AS total_ratings,
+    COUNT(review) AS written_reviews
+FROM Rates;
